@@ -62,6 +62,14 @@ def validate_line(line: str) -> None:
         raise ValueError(
             f"line is {len(line)} characters, over the {MAX_LENGTH} limit"
         )
+    # The gate measures the file, not the constant: the file carries
+    # one trailing newline, so the whole file (line + newline) must
+    # fit the cap too, not just the line on its own.
+    if len(line) + 1 > MAX_LENGTH:
+        raise ValueError(
+            f"file would be {len(line) + 1} characters with its "
+            f"trailing newline, over the {MAX_LENGTH} limit"
+        )
 
 
 def main() -> int:
@@ -79,6 +87,14 @@ def main() -> int:
         written = f.read()
     if written != LINE + "\n":
         raise ValueError("written file does not match the line exactly")
+    # The gate caps the file at 280 characters: assert it on what was
+    # actually written, trailing newline included, not just on the
+    # constant that was validated before the write.
+    if not 1 <= len(written) <= MAX_LENGTH:
+        raise ValueError(
+            f"written file is {len(written)} characters, "
+            f"outside the 1-{MAX_LENGTH} gate"
+        )
     if len(written.splitlines()) != 1:
         raise ValueError(
             f"written file must contain exactly one line, "
